@@ -10,6 +10,7 @@ import '../data/services/movie_list_preferences.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../models/movie.dart';
 import '../screens/home_screen.dart';
+import '../screens/app_info_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_screen.dart';
@@ -124,6 +125,10 @@ abstract final class AppRouter {
               ),
             );
           },
+        ),
+        GoRoute(
+          path: '/my/app-info',
+          builder: (context, state) => const AppInfoScreen(),
         ),
         GoRoute(
           path: '/my/profile/edit',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -24,9 +25,10 @@ class ProfileScreen extends StatelessWidget {
     }
     if (auth == null) {
       return Scaffold(
-        appBar: const CommonAppBar(
+        appBar: CommonAppBar(
           title: '내 프로필',
           titleStyle: AppTextStyles.signUpAppBarTitle,
+          actions: [_appInfoButton(context)],
         ),
         body: _buildProfileContent(
           context,
@@ -49,10 +51,26 @@ class ProfileScreen extends StatelessWidget {
             ? AppTextStyles.profileTitle
             : AppTextStyles.signUpAppBarTitle.copyWith(fontSize: 20),
         actions: isAuthenticated
-            ? [TextButton(onPressed: auth.logout, child: const Text('로그아웃'))]
+            ? [
+                _appInfoButton(context),
+                TextButton(onPressed: auth.logout, child: const Text('로그아웃')),
+              ]
             : null,
       ),
       body: _buildBody(context, auth),
+    );
+  }
+
+  Widget _appInfoButton(BuildContext context) {
+    return IconButton(
+      tooltip: '앱 정보',
+      onPressed: () => context.push('/my/app-info'),
+      icon: SvgPicture.asset(
+        'assets/icons/info.svg',
+        width: 22,
+        height: 22,
+        colorFilter: const ColorFilter.mode(AppColors.violet, BlendMode.srcIn),
+      ),
     );
   }
 

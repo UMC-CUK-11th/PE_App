@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,6 +45,37 @@ class MovieRecordTransactionIntegrationTest {
     }
 
     @Test
+    void createsRatingAndFavoriteVisibleInFollowUpQueries() throws Exception {
+        signUp();
+        String token = login();
+
+        mockMvc.perform(post("/v8/movie-records")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "movieId": 550,
+                                  "score": 5,
+                                  "comment": "정상 저장 검증",
+                                  "addToFavorites": true
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.result.rating.movieId").value(550))
+                .andExpect(jsonPath("$.result.favorite.movieId").value(550));
+
+        mockMvc.perform(get("/v8/members/me/ratings")
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].movieId").value(550));
+
+        mockMvc.perform(get("/v8/favorites/{movieId}", 550)
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.isFavorite").value(true));
+    }
+
+    @Test
     void rollsBackRatingWhenFavoriteAlreadyExists() throws Exception {
         signUp();
         String token = login();
@@ -70,6 +102,17 @@ class MovieRecordTransactionIntegrationTest {
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("FAVORITE409_1"));
+
+        mockMvc.perform(get("/v8/members/me/ratings")
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        mockMvc.perform(get("/v8/favorites")
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.length()").value(1))
+                .andExpect(jsonPath("$.result[0].movieId").value(680));
 
         assertThat(ratingRepository.count()).isEqualTo(ratingCountBeforeRequest);
         assertThat(favoriteRepository.count()).isEqualTo(1);

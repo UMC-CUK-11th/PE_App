@@ -1,0 +1,17 @@
+[Unit]
+Description=MovieLog API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=movielog
+Group=movielog
+WorkingDirectory=/opt/movielog
+EnvironmentFile=/etc/movielog/movielog.env
+ExecStart=/usr/bin/java -jar /opt/movielog/movie.jar --spring.profiles.active=prod
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
